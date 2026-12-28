@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { CylinderCarousel } from "@/components/ui/cylinder-carousel";
+import { CylinderCarousel } from "@/Components/ui/cylinder-carousel";
 import image from "../assets/fashion.jpg";
 
 export default function Home() {
@@ -68,7 +68,7 @@ export default function Home() {
   ];
   return (
     <>
-      <section className="relative isolate bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 text-white px-5 py-16 md:py-24 lg:py-28 overflow-hidden">
+      <section className="relative isolate bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 text-white px-5 pt-28 pb-16 md:pt-32 md:pb-24 lg:pt-36 lg:pb-28 overflow-hidden">
         {/* Background Decoration */}
         <div className="absolute -top-32 -right-20 w-96 h-96 bg-pink-300/25 rounded-full blur-[100px]"></div>
         <div className="absolute -bottom-32 -left-20 w-96 h-96 bg-blue-300/25 rounded-full blur-[100px]"></div>
@@ -78,7 +78,7 @@ export default function Home() {
           {/* Left Content */}
           <div className="text-center md:text-left">
             {/* Badge */}
-            <span className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/30 text-pink-50 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold tracking-widest mb-8 shadow-lg">
+            <span className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/30 text-pink-50 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold tracking-widest mb-8 shadow-lg mt-4">
               ✨ EXCLUSIVE FASHION COLLECTION
             </span>
 
