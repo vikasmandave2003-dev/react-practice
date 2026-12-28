@@ -1,0 +1,115 @@
+[
+    {
+    "name":"name",
+    "conditions":[
+        {
+            "condition":"obj.name == undefined || obj.name == '' ",
+            "error":"Firstname must be required."
+        },
+        {
+            "condition":"obj.name.length <3",
+            "error":"First name must be at least 3 characters long."
+        },
+        {
+            "condition": "!/^[A-Za-z ]+$/.test(obj.name.trim())",
+            "error": "Only alphabets and spaces are allowed."
+        }
+    ]
+},
+{
+    "name":"image",
+    "conditions":[
+        {
+            "condition":"obj.image == undefined || obj.image == ''",
+            "error":"Image is required"
+        }
+    ]
+},
+{
+    "name": "dob",
+    "conditions": [
+        {
+            "condition": "obj.dob == undefined || obj.dob == ''",
+            "error": "Date of birth is required."
+        },
+        {
+            "condition": "obj.dob != undefined && obj.dob != '' && (new Date().getFullYear() - new Date(obj.dob).getFullYear() - (new Date().getMonth() < new Date(obj.dob).getMonth() || (new Date().getMonth() == new Date(obj.dob).getMonth() && new Date().getDate() < new Date(obj.dob).getDate())) < 18)",
+            "error": "You must be at least 18 years old."
+        }
+    ]
+},
+{
+     "name":"age",
+    "conditions":[
+        {
+            "condition":"obj.age == undefined || obj.age == '' ",
+            "error":"Age is required."
+        }
+    ]
+},
+{
+    "name":"email",
+    "conditions":[
+        {
+            "condition":"obj.email == undefined || obj.email == '' ",
+            "error":"Email is required."
+        },
+        {
+            "condition":"!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(obj.email)",
+            "error":"Please valid email address."
+        }
+    ]
+},
+{
+    "name":"password",
+    "conditions":[
+        {
+            "condition":"obj.password == undefined || obj.password == '' ",
+            "error":"Password is required"
+        },
+        {
+            "condition":"obj.password.length < 8",
+            "error":"Password must be at least 8 characters long."
+        }
+    ]
+},
+{
+    "name": "Cpassword",
+    "conditions": [
+        {
+            "condition": "obj.Cpassword == undefined || obj.Cpassword == ''",
+            "error": "Confirm password is required."
+        },
+        {
+            "condition": "obj.Cpassword != obj.password",
+            "error": "Password and Confirm Password must be same."
+        }
+    ]
+},
+{
+    "name":"gender",
+    "conditions":[
+        {
+            "condition":"obj.gender == undefined || obj.gender == ''",
+            "error":"Please select at least one gender."
+        }
+    ]
+},
+{
+    "name":"batch",
+    "conditions":[
+        {
+            "condition":"obj.batch == undefined || obj.batch.length == '0'",
+            "error":"Please select at least one batch."
+        }
+    ]
+},{
+    "name":"skills",
+    "conditions":[
+        {
+            "condition":"obj.skills == undefined || obj.skills.length == '0'",
+            "error":"Please select at least one skills."
+        }
+    ]
+}
+]
