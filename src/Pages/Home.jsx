@@ -159,18 +159,23 @@ export default function Home() {
 
               {/* Main Card */}
               <div className="relative p-2 rounded-[2rem] bg-gradient-to-br from-white/50 via-white/10 to-pink-300/30 border border-white/50 shadow-2xl">
-                <div className="relative overflow-hidden rounded-[1.5rem] aspect-[4/3]">
+                <div className="relative overflow-hidden rounded-[1.5rem] aspect-[4/3] sm:aspect-[4/3]">
                   <img
                     src={image}
                     alt="Premium Women's Fashion Collection"
-                    className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-700"
+                    className="w-full h-full object-cover object-[center_30%] 
+                     sm:object-center hover:scale-105 transition-transform duration-700"
                   />
 
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10"></div>
 
                   {/* Top Label */}
-                  <div className="absolute top-5 left-5">
-                    <span className="bg-white/20 backdrop-blur-lg border-2 border-pink-500 text-white text-xs font-bold tracking-[3px] px-4 py-2 rounded-full">
+                  <div className="absolute top-3 left-3 sm:top-5 sm:left-5 z-10">
+                    <span
+                      className="bg-white/20 backdrop-blur-lg border border-pink-500 
+                      text-white text-[9px] sm:text-xs font-bold tracking-[2px] sm:tracking-[3px] 
+                      px-2 py-1.5 sm:px-4 sm:py-2 rounded-full"
+                    >
                       EXCLUSIVE COLLECTION
                     </span>
                   </div>
