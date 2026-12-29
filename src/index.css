@@ -99,40 +99,57 @@
         min-height: 100vh;
     }
 } */
- @import "tailwindcss";
 
-html {
-    scrollbar-gutter: stable;
+@import "tailwindcss";
+
+/* GLOBAL LAYOUT */
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
+body {
+  overflow-x: hidden;
+}
+
+#root {
+  max-width: none;
+}
+
+/* SWEETALERT */
 @supports (scrollbar-gutter: stable) {
-    body.swal2-shown {
-        padding-right: 0 !important;
-    }
+  body.swal2-shown {
+    padding-right: 0 !important;
+  }
 }
 
+/* DRAWER ANIMATIONS */
 @keyframes drawer-slide-in {
-    from {
-        transform: translateX(100%);
-    }
-    to {
-        transform: translateX(0);
-    }
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 @keyframes backdrop-fade-in {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .mobile-drawer-panel {
-    animation: drawer-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: drawer-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .mobile-drawer-backdrop {
-    animation: backdrop-fade-in 0.2s ease-out;
+  animation: backdrop-fade-in 0.2s ease-out;
 }

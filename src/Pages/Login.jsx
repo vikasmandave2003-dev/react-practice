@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useCookies } from "react-cookie";
+import { motion, AnimatePresence } from "motion/react";
+
 import {
   AlertCircle,
   ArrowRight,
@@ -9,10 +12,10 @@ import {
   Lock,
   Mail,
   ShieldCheck,
+  Sparkles,
   Star,
   User,
 } from "lucide-react";
-import { useCookies } from "react-cookie";
 
 const LOOKBOOK_SLIDES = [
   {
@@ -45,6 +48,29 @@ const LOOKBOOK_SLIDES = [
   },
 ];
 
+const panelVariants = {
+  hidden: { opacity: 0, x: -40 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.7, ease: "easeOut" },
+  },
+};
+
+const formVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, staggerChildren: 0.06 },
+  },
+};
+
+const fieldVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: { opacity: 1, y: 0 },
+};
+
 export default function Login() {
   const navigate = useNavigate();
   const [, setCookie] = useCookies(["name", "expiresAt"]);
@@ -66,7 +92,7 @@ export default function Login() {
 
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  // Lookbook auto slider
+  // LOOKBOOK AUTO SLIDER
   useEffect(() => {
     if (pauseSlide) return;
 
@@ -77,7 +103,114 @@ export default function Login() {
     return () => clearInterval(timer);
   }, [pauseSlide]);
 
-  // Cookie
+  // PASSWORD STRENGTH
+  const getPasswordStrength = (password) => {
+    if (!password) {
+      return { level: 0, label: "", color: "" };
+    }
+
+    let score = 0;
+
+    if (password.length >= 6) score++;
+    if (password.length >= 10) score++;
+    if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+    if (/\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score++;
+
+    if (score <= 1) {
+      return { level: 1, label: "Weak", color: "bg-red-500" };
+    }
+
+    if (score === 2) {
+      return { level: 2, label: "Fair", color: "bg-amber-500" };
+    }
+
+    if (score === 3) {
+      return { level: 3, label: "Good", color: "bg-purple-500" };
+    }
+
+    return { level: 4, label: "Strong", color: "bg-emerald-500" };
+  };
+
+  const passwordStrength = getPasswordStrength(obj.password);
+
+  // FIELD VALIDATION
+  const validateField = (name, value, currentObj = obj, currentMode = mode) => {
+    if (name === "name" && currentMode === "signup") {
+      if (!value.trim()) return "Name is required";
+      if (value.trim().length < 3) return "Minimum 3 characters required";
+
+      if (!/^[A-Za-z ]+$/.test(value.trim())) {
+        return "Only letters and spaces allowed";
+      }
+    }
+
+    if (name === "email") {
+      if (!value.trim()) return "Email is required";
+      if (!emailPattern.test(value)) return "Enter a valid email address";
+    }
+
+    if (name === "password") {
+      if (!value) return "Password is required";
+      if (value.length < 6) return "Minimum 6 characters required";
+    }
+
+    if (name === "confirmPassword" && currentMode === "signup") {
+      if (!value) return "Confirm password is required";
+
+      if (value !== currentObj.password) {
+        return "Passwords do not match";
+      }
+    }
+
+    return "";
+  };
+
+  // INPUT CHANGE
+  const inputChange = (e) => {
+    const { name, value } = e.target;
+
+    const updatedObj = {
+      ...obj,
+      [name]: value,
+    };
+
+    setObj(updatedObj);
+
+    setErrorObj((prev) => {
+      const next = {
+        ...prev,
+        [name]: validateField(name, value, updatedObj),
+      };
+
+      if (name === "password" && updatedObj.confirmPassword) {
+        next.confirmPassword =
+          updatedObj.confirmPassword === value ? "" : "Passwords do not match";
+      }
+
+      if (name === "confirmPassword") {
+        next.confirmPassword =
+          value === updatedObj.password
+            ? ""
+            : value
+              ? "Passwords do not match"
+              : "Confirm password is required";
+      }
+
+      return next;
+    });
+  };
+
+  // SWITCH SIGNUP / SIGNIN
+  const switchMode = (nextMode) => {
+    if (nextMode === mode) return;
+
+    setMode(nextMode);
+    setErrorObj({});
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+  };
+
+  // SET USER COOKIES
   const setUserCookies = (displayName) => {
     const expiresAt = Date.now() + 30 * 60 * 1000;
 
@@ -92,243 +225,223 @@ export default function Login() {
     });
   };
 
-  // Password strength
-  const getPasswordStrength = (password) => {
-    if (!password) {
-      return { level: 0, label: "", color: "" };
-    }
-
-    let score = 0;
-
-    if (password.length >= 6) score++;
-    if (password.length >= 10) score++;
-
-    if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
-
-    if (/\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score++;
-
-    if (score <= 1)
-      return {
-        level: 1,
-        label: "Weak",
-        color: "bg-red-500",
-      };
-
-    if (score === 2)
-      return {
-        level: 2,
-        label: "Fair",
-        color: "bg-amber-500",
-      };
-
-    if (score === 3)
-      return {
-        level: 3,
-        label: "Good",
-        color: "bg-[#A58A5A]",
-      };
-
-    return {
-      level: 4,
-      label: "Strong",
-      color: "bg-emerald-600",
-    };
-  };
-
-  const passwordStrength = getPasswordStrength(obj.password);
-
-  // Field validation
-  const validateField = (name, value, currentObj, currentMode = mode) => {
-    if (name === "name" && currentMode === "signup") {
-      if (value.trim() === "") return "Name is required";
-
-      if (value.trim().length < 3) return "Name must be at least 3 characters";
-
-      if (!/^[A-Za-z ]+$/.test(value.trim()))
-        return "Only alphabets and spaces are allowed.";
-    }
-
-    if (name === "email") {
-      if (value.trim() === "") return "Email is required";
-
-      if (!emailPattern.test(value)) return "Enter a valid email address";
-    }
-
-    if (name === "password") {
-      if (value === "") return "Password is required";
-
-      if (value.length < 6) return "Password must be at least 6 characters";
-    }
-
-    if (name === "confirmPassword" && currentMode === "signup") {
-      if (value === "") return "Confirm password is required";
-
-      if (value !== currentObj.password) return "Passwords do not match";
-    }
-
-    return "";
-  };
-
-  // Switch signup / signin
-  const switchMode = (nextMode) => {
-    if (nextMode === mode) return;
-
-    setMode(nextMode);
-    setErrorObj({});
-  };
-
-  // Input change
-  const inputChange = (e) => {
-    const { name, value } = e.target;
-
-    const updatedObj = {
-      ...obj,
-      [name]: value,
-    };
-
-    setObj(updatedObj);
-
-    const error = validateField(name, value, updatedObj, mode);
-
-    setErrorObj((prev) => ({
-      ...prev,
-      [name]: error,
-
-      ...(mode === "signup" && name === "password" && updatedObj.confirmPassword
-        ? {
-            confirmPassword:
-              updatedObj.confirmPassword === value
-                ? ""
-                : "Passwords do not match",
-          }
-        : {}),
-    }));
-  };
-
-  // Login / Signup
+  // LOGIN / SIGNUP
   const userLogin = (e) => {
     e.preventDefault();
 
-    const errors =
+    const fields =
       mode === "signup"
-        ? {
-            name: validateField("name", obj.name, obj, mode),
-            email: validateField("email", obj.email, obj, mode),
-            password: validateField("password", obj.password, obj, mode),
-            confirmPassword: validateField(
-              "confirmPassword",
-              obj.confirmPassword,
-              obj,
-              mode,
-            ),
-          }
-        : {
-            email: validateField("email", obj.email, obj, mode),
-            password: validateField("password", obj.password, obj, mode),
-          };
+        ? ["name", "email", "password", "confirmPassword"]
+        : ["email", "password"];
 
-    const filteredErrors = Object.fromEntries(
-      Object.entries(errors).filter(([, msg]) => msg !== ""),
-    );
+    const errors = {};
 
-    setErrorObj(filteredErrors);
+    fields.forEach((field) => {
+      const error = validateField(field, obj[field], obj, mode);
 
-    if (Object.keys(filteredErrors).length === 0) {
-      const displayName =
-        mode === "signup"
-          ? obj.name.trim()
-          : obj.email
-              .split("@")[0]
-              .replace(/[._-]+/g, " ")
-              .replace(/\b\w/g, (c) => c.toUpperCase());
+      if (error) errors[field] = error;
+    });
 
-      setUserCookies(displayName);
-      navigate("/Dashboard");
-    }
+    setErrorObj(errors);
+
+    if (Object.keys(errors).length > 0) return;
+
+    const displayName =
+      mode === "signup"
+        ? obj.name.trim()
+        : obj.email
+            .split("@")[0]
+            .replace(/[._-]+/g, " ")
+            .replace(/\b\w/g, (char) => char.toUpperCase());
+
+    setUserCookies(displayName);
+    navigate("/Dashboard");
   };
 
-  // Field valid check
-  const isFieldValid = (name) => obj[name].trim() !== "" && !errorObj[name];
+  // FIELD VALID CHECK
+  const isFieldValid = (name) => {
+    return obj[name].trim() !== "" && !errorObj[name];
+  };
 
-  // Input styling
-  const inputClasses = (name, hasRightToggle = false) =>
-    `w-full pl-11 ${
-      hasRightToggle ? "pr-11" : "pr-10"
-    } py-2.5 rounded-xl border text-[13px] text-[#302D27] placeholder:text-[#AAA59A] outline-none transition-all duration-200 ${
+  // INPUT STYLING
+  const inputClasses = (name, hasToggle = false) =>
+    `w-full pl-10 ${hasToggle ? "pr-11" : "pr-10"} py-2.5 rounded-xl border text-[13px] text-white placeholder:text-white/35 outline-none transition-all duration-300 ${
       errorObj[name]
-        ? "border-red-300 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+        ? "border-red-400 bg-red-500/10 focus:ring-2 focus:ring-red-500/20"
         : isFieldValid(name)
-          ? "border-[#B9A47A] bg-white focus:border-[#9C8050] focus:ring-4 focus:ring-[#9C8050]/10"
-          : "border-[#E6E1D7] bg-white hover:border-[#B9A47A] focus:border-[#9C8050] focus:ring-4 focus:ring-[#9C8050]/10"
+          ? "border-purple-400 bg-white/10 focus:ring-2 focus:ring-purple-500/20"
+          : "border-white/10 bg-white/[0.04] hover:border-purple-400/50 focus:border-purple-400 focus:bg-white/[0.07] focus:ring-2 focus:ring-purple-500/20"
     }`;
 
   const currentSlide = LOOKBOOK_SLIDES[activeSlide];
 
   return (
-    <div className="min-h-dvh lg:h-dvh w-full lg:overflow-hidden bg-[#F7F5F0] text-[#252525] grid lg:grid-cols-[46%_54%]">
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      className="w-full max-w-full h-dvh min-h-0 overflow-hidden grid grid-cols-1 lg:grid-cols-[46%_54%] bg-[#080516] text-white"
+    >
       {/* LEFT FORM PANEL */}
 
-      <div className="relative flex flex-col min-h-dvh lg:h-dvh lg:min-h-0 lg:overflow-hidden px-6 sm:px-10 lg:px-10 xl:px-16 py-5 bg-[#FAF9F6]">
+      <motion.div
+        variants={panelVariants}
+        className="relative flex flex-col w-full h-full min-h-0 overflow-y-auto overflow-x-hidden px-5 sm:px-9 lg:px-8 xl:px-14 py-3 bg-gradient-to-br from-[#0B071B] via-[#100823] to-[#18072A]"
+      >
+        {/* BACKGROUND GLOW */}
+
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <motion.div
+            animate={{
+              x: [0, 40, -20, 0],
+              y: [0, -30, 20, 0],
+              scale: [1, 1.15, 0.95, 1],
+            }}
+            transition={{ duration: 12, repeat: Infinity }}
+            className="absolute -top-32 -left-32 w-80 h-80 rounded-full bg-purple-600/20 blur-[100px]"
+          />
+
+          <motion.div
+            animate={{
+              x: [0, -30, 20, 0],
+              y: [0, 30, -20, 0],
+            }}
+            transition={{ duration: 10, repeat: Infinity }}
+            className="absolute bottom-0 right-0 w-72 h-72 rounded-full bg-pink-600/15 blur-[100px]"
+          />
+
+          {Array.from({ length: 14 }).map((_, i) => (
+            <motion.span
+              key={i}
+              className="absolute w-1 h-1 rounded-full bg-fuchsia-300"
+              style={{
+                left: `${(i * 37) % 100}%`,
+                top: `${(i * 23) % 100}%`,
+              }}
+              animate={{
+                y: [0, -25, 0],
+                opacity: [0.15, 0.9, 0.15],
+                scale: [0.7, 1.4, 0.7],
+              }}
+              transition={{
+                duration: 3 + (i % 4),
+                repeat: Infinity,
+                delay: i * 0.2,
+              }}
+            />
+          ))}
+        </div>
+
         {/* BRAND HEADER */}
 
-        <header className="flex items-center justify-between shrink-0">
+        <motion.header
+          initial={{ opacity: 0, y: -15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="relative z-10 flex items-center justify-between shrink-0"
+        >
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="inline-flex items-center gap-3 text-left group"
+            className="inline-flex items-center gap-2.5 text-left group"
           >
-            <span className="w-10 h-10 rounded-xl bg-[#252722] text-white font-serif italic text-xl flex items-center justify-center shadow-md group-hover:bg-[#9C8050] transition-colors">
+            <motion.span
+              whileHover={{ rotate: -10, scale: 1.08 }}
+              className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white font-serif italic text-xl flex items-center justify-center shadow-lg shadow-purple-500/30"
+            >
               V
-            </span>
+            </motion.span>
 
             <span className="leading-none">
-              <span className="block text-lg font-bold tracking-tight text-[#252722]">
-                Vikas<span className="text-[#A58A5A]">Dev</span>
+              <span className="block text-lg font-bold tracking-tight">
+                Vikas<span className="text-fuchsia-400">Dev</span>
               </span>
 
-              <span className="block text-[9px] font-semibold uppercase tracking-[0.25em] text-[#A58A5A] mt-1.5">
+              <span className="block text-[8px] font-semibold uppercase tracking-[0.24em] text-purple-300 mt-1">
                 Fashion Studio
               </span>
             </span>
           </button>
 
-          <span className="hidden sm:inline-flex items-center gap-2 text-[10px] font-semibold text-[#858078] tracking-wider">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span className="hidden sm:inline-flex items-center gap-2 text-[9px] font-semibold text-purple-200/70 tracking-wider">
+            <motion.span
+              animate={{ opacity: [1, 0.3, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="w-1.5 h-1.5 rounded-full bg-emerald-400"
+            />
             SEASON 2026
           </span>
-        </header>
+        </motion.header>
 
         {/* CENTER FORM */}
 
-        <main className="w-full max-w-[390px] mx-auto flex-1 min-h-0 flex flex-col justify-center py-3">
+        <main className="relative z-10 w-full max-w-[390px] mx-auto flex-1 min-h-0 flex flex-col justify-center py-2">
           {/* HEADING */}
 
-          <div className="mb-4">
-            <span className="text-[10px] uppercase tracking-[0.24em] font-bold text-[#A58A5A]">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25 }}
+            className="mb-3"
+          >
+            <motion.div
+              animate={{
+                rotate: [0, 12, -12, 0],
+                scale: [1, 1.1, 1],
+              }}
+              transition={{ duration: 4, repeat: Infinity }}
+              className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-400/20 text-fuchsia-300 mb-2"
+            >
+              <Sparkles size={19} />
+            </motion.div>
+
+            <span className="block text-[9px] uppercase tracking-[0.24em] font-bold text-fuchsia-300">
               WELCOME TO VIKASDEV
             </span>
 
-            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#252722] mt-2">
-              {mode === "signup" ? "Create your account" : "Welcome back"}
-            </h1>
+            <AnimatePresence mode="wait">
+              <motion.h1
+                key={mode}
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -12 }}
+                transition={{ duration: 0.25 }}
+                className="text-2xl sm:text-[27px] font-bold tracking-tight mt-1"
+              >
+                {mode === "signup" ? "Create your account" : "Welcome back"}
+              </motion.h1>
+            </AnimatePresence>
 
-            <p className="text-[13px] text-[#858078] mt-1.5 leading-relaxed">
+            <p className="text-[11px] sm:text-xs text-purple-100/55 mt-1 leading-relaxed">
               {mode === "signup"
-                ? "Enter your details to access your dashboard and curated collections."
-                : "Sign in to continue to your dashboard and saved wardrobe."}
+                ? "Join us and explore our exclusive fashion collections."
+                : "Sign in to continue to your dashboard."}
             </p>
-          </div>
+          </motion.div>
 
           {/* MODE SWITCH */}
 
-          <div className="grid grid-cols-2 p-1 rounded-xl bg-[#EEECE5] border border-[#E6E1D7] mb-4">
+          <div className="relative grid grid-cols-2 p-1 rounded-xl bg-white/[0.06] border border-white/10 mb-3">
+            <motion.div
+              layoutId="activeTab"
+              className="absolute top-1 bottom-1 rounded-lg bg-gradient-to-r from-purple-600 to-fuchsia-600 shadow-lg shadow-purple-600/25"
+              style={{
+                width: "calc(50% - 4px)",
+                left: mode === "signup" ? "4px" : "50%",
+              }}
+              transition={{
+                type: "spring",
+                stiffness: 350,
+                damping: 30,
+              }}
+            />
+
             <button
               type="button"
               onClick={() => switchMode("signup")}
-              className={`py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 ${
+              className={`relative z-10 py-2 text-[11px] font-semibold rounded-lg transition-colors ${
                 mode === "signup"
-                  ? "bg-[#292A25] text-white shadow-md"
-                  : "text-[#858078] hover:text-[#292A25]"
+                  ? "text-white"
+                  : "text-purple-100/55 hover:text-white"
               }`}
             >
               Create Account
@@ -337,10 +450,10 @@ export default function Login() {
             <button
               type="button"
               onClick={() => switchMode("signin")}
-              className={`py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 ${
+              className={`relative z-10 py-2 text-[11px] font-semibold rounded-lg transition-colors ${
                 mode === "signin"
-                  ? "bg-[#292A25] text-white shadow-md"
-                  : "text-[#858078] hover:text-[#292A25]"
+                  ? "text-white"
+                  : "text-purple-100/55 hover:text-white"
               }`}
             >
               Sign In
@@ -349,194 +462,122 @@ export default function Login() {
 
           {/* FORM */}
 
-          <form onSubmit={userLogin} noValidate className="space-y-2.5">
-            {/* NAME */}
+          <AnimatePresence mode="wait">
+            <motion.form
+              key={mode}
+              onSubmit={userLogin}
+              noValidate
+              variants={formVariants}
+              initial="hidden"
+              animate="visible"
+              exit={{ opacity: 0, y: -10 }}
+              className="space-y-2"
+            >
+              {/* NAME */}
 
-            {mode === "signup" && (
-              <div>
-                <label
-                  htmlFor="login-name"
-                  className="block text-[11px] font-semibold text-[#514D43] mb-1.5"
-                >
-                  Full Name
-                </label>
+              {mode === "signup" && (
+                <motion.div variants={fieldVariants}>
+                  <label
+                    htmlFor="login-name"
+                    className="block text-[10px] font-semibold text-purple-100/80 mb-1"
+                  >
+                    Full Name
+                  </label>
 
-                <div className="relative">
-                  <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A58A5A] pointer-events-none" />
+                  <div className="relative">
+                    <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-purple-300/70 pointer-events-none" />
 
-                  <input
-                    id="login-name"
-                    type="text"
-                    name="name"
-                    autoComplete="name"
-                    value={obj.name}
-                    onChange={inputChange}
-                    placeholder="Enter your full name"
-                    className={inputClasses("name")}
-                  />
+                    <input
+                      id="login-name"
+                      type="text"
+                      name="name"
+                      autoComplete="name"
+                      value={obj.name}
+                      onChange={inputChange}
+                      placeholder="Enter your full name"
+                      className={inputClasses("name")}
+                    />
 
-                  {isFieldValid("name") && (
-                    <CheckCircle2 className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-600 pointer-events-none" />
-                  )}
-                </div>
-
-                {errorObj.name && (
-                  <p className="flex items-center gap-1.5 text-red-600 text-[11px] mt-1">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    {errorObj.name}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {/* EMAIL */}
-
-            <div>
-              <label
-                htmlFor="login-email"
-                className="block text-[11px] font-semibold text-[#514D43] mb-1.5"
-              >
-                Email Address
-              </label>
-
-              <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A58A5A] pointer-events-none" />
-
-                <input
-                  id="login-email"
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  value={obj.email}
-                  onChange={inputChange}
-                  placeholder="name@example.com"
-                  className={inputClasses("email")}
-                />
-
-                {isFieldValid("email") && (
-                  <CheckCircle2 className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-600 pointer-events-none" />
-                )}
-              </div>
-
-              {errorObj.email && (
-                <p className="flex items-center gap-1.5 text-red-600 text-[11px] mt-1">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  {errorObj.email}
-                </p>
-              )}
-            </div>
-
-            {/* PASSWORD */}
-
-            <div>
-              <label
-                htmlFor="login-password"
-                className="block text-[11px] font-semibold text-[#514D43] mb-1.5"
-              >
-                Password
-              </label>
-
-              <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A58A5A] pointer-events-none" />
-
-                <input
-                  id="login-password"
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  autoComplete={
-                    mode === "signup" ? "new-password" : "current-password"
-                  }
-                  value={obj.password}
-                  onChange={inputChange}
-                  placeholder={
-                    mode === "signup"
-                      ? "At least 6 characters"
-                      : "Enter your password"
-                  }
-                  className={inputClasses("password", true)}
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#A58A5A] hover:text-[#252722]"
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
-
-              {/* PASSWORD STRENGTH */}
-
-              {mode === "signup" && obj.password && (
-                <div className="mt-2 flex items-center gap-2.5">
-                  <div className="flex-1 grid grid-cols-4 gap-1">
-                    {[1, 2, 3, 4].map((bar) => (
-                      <span
-                        key={bar}
-                        className={`h-1 rounded-full transition-colors duration-300 ${
-                          bar <= passwordStrength.level
-                            ? passwordStrength.color
-                            : "bg-[#E6E1D7]"
-                        }`}
-                      />
-                    ))}
+                    {isFieldValid("name") && (
+                      <CheckCircle2 className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-emerald-400 pointer-events-none" />
+                    )}
                   </div>
 
-                  <span className="text-[10px] font-semibold text-[#77736A] w-11 text-right">
-                    {passwordStrength.label}
-                  </span>
-                </div>
+                  {errorObj.name && <ErrorMessage message={errorObj.name} />}
+                </motion.div>
               )}
 
-              {errorObj.password && (
-                <p className="flex items-center gap-1.5 text-red-600 text-[11px] mt-1">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  {errorObj.password}
-                </p>
-              )}
-            </div>
+              {/* EMAIL */}
 
-            {/* CONFIRM PASSWORD */}
-
-            {mode === "signup" && (
-              <div>
+              <motion.div variants={fieldVariants}>
                 <label
-                  htmlFor="login-confirm-password"
-                  className="block text-[11px] font-semibold text-[#514D43] mb-1.5"
+                  htmlFor="login-email"
+                  className="block text-[10px] font-semibold text-purple-100/80 mb-1"
                 >
-                  Confirm Password
+                  Email Address
                 </label>
 
                 <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A58A5A] pointer-events-none" />
+                  <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-purple-300/70 pointer-events-none" />
 
                   <input
-                    id="login-confirm-password"
-                    type={showConfirmPassword ? "text" : "password"}
-                    name="confirmPassword"
-                    autoComplete="new-password"
-                    value={obj.confirmPassword}
+                    id="login-email"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    value={obj.email}
                     onChange={inputChange}
-                    placeholder="Re-enter your password"
-                    className={inputClasses("confirmPassword", true)}
+                    placeholder="name@example.com"
+                    className={inputClasses("email")}
+                  />
+
+                  {isFieldValid("email") && (
+                    <CheckCircle2 className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-emerald-400 pointer-events-none" />
+                  )}
+                </div>
+
+                {errorObj.email && <ErrorMessage message={errorObj.email} />}
+              </motion.div>
+
+              {/* PASSWORD */}
+
+              <motion.div variants={fieldVariants}>
+                <label
+                  htmlFor="login-password"
+                  className="block text-[10px] font-semibold text-purple-100/80 mb-1"
+                >
+                  Password
+                </label>
+
+                <div className="relative">
+                  <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-purple-300/70 pointer-events-none" />
+
+                  <input
+                    id="login-password"
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    autoComplete={
+                      mode === "signup" ? "new-password" : "current-password"
+                    }
+                    value={obj.password}
+                    onChange={inputChange}
+                    placeholder={
+                      mode === "signup"
+                        ? "At least 6 characters"
+                        : "Enter your password"
+                    }
+                    className={inputClasses("password", true)}
                   />
 
                   <button
                     type="button"
-                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={
-                      showConfirmPassword
-                        ? "Hide confirm password"
-                        : "Show confirm password"
+                      showPassword ? "Hide password" : "Show password"
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#A58A5A] hover:text-[#252722]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-purple-300 hover:text-white"
                   >
-                    {showConfirmPassword ? (
+                    {showPassword ? (
                       <EyeOff className="w-4 h-4" />
                     ) : (
                       <Eye className="w-4 h-4" />
@@ -544,47 +585,156 @@ export default function Login() {
                   </button>
                 </div>
 
-                {errorObj.confirmPassword && (
-                  <p className="flex items-center gap-1.5 text-red-600 text-[11px] mt-1">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    {errorObj.confirmPassword}
-                  </p>
+                {/* PASSWORD STRENGTH */}
+
+                <AnimatePresence>
+                  {mode === "signup" && obj.password && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="mt-1.5 flex items-center gap-2"
+                    >
+                      <div className="flex-1 grid grid-cols-4 gap-1">
+                        {[1, 2, 3, 4].map((bar) => (
+                          <motion.span
+                            key={bar}
+                            animate={{
+                              scaleX: bar <= passwordStrength.level ? 1 : 0.9,
+                            }}
+                            className={`h-1 rounded-full ${
+                              bar <= passwordStrength.level
+                                ? passwordStrength.color
+                                : "bg-white/10"
+                            }`}
+                          />
+                        ))}
+                      </div>
+
+                      <span className="text-[9px] font-semibold text-purple-100/60 w-10 text-right">
+                        {passwordStrength.label}
+                      </span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {errorObj.password && (
+                  <ErrorMessage message={errorObj.password} />
                 )}
-              </div>
-            )}
+              </motion.div>
 
-            {/* SUBMIT BUTTON */}
+              {/* CONFIRM PASSWORD */}
 
-            <div className="pt-1">
-              <button
-                type="submit"
-                className="group w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[#292A25] hover:bg-[#9C8050] active:scale-[0.99] text-white text-[13px] font-semibold shadow-lg shadow-[#292A25]/10 transition-all duration-300"
+              {mode === "signup" && (
+                <motion.div variants={fieldVariants}>
+                  <label
+                    htmlFor="login-confirm-password"
+                    className="block text-[10px] font-semibold text-purple-100/80 mb-1"
+                  >
+                    Confirm Password
+                  </label>
+
+                  <div className="relative">
+                    <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-purple-300/70 pointer-events-none" />
+
+                    <input
+                      id="login-confirm-password"
+                      type={showConfirmPassword ? "text" : "password"}
+                      name="confirmPassword"
+                      autoComplete="new-password"
+                      value={obj.confirmPassword}
+                      onChange={inputChange}
+                      placeholder="Re-enter your password"
+                      className={inputClasses("confirmPassword", true)}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      aria-label={
+                        showConfirmPassword
+                          ? "Hide confirm password"
+                          : "Show confirm password"
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-purple-300 hover:text-white"
+                    >
+                      {showConfirmPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+
+                  {errorObj.confirmPassword && (
+                    <ErrorMessage message={errorObj.confirmPassword} />
+                  )}
+                </motion.div>
+              )}
+
+              {/* SECURITY NOTE */}
+
+              <motion.div
+                variants={fieldVariants}
+                className="flex items-center justify-between text-[9px] text-purple-100/55 pt-0.5"
               >
-                <span>{mode === "signup" ? "Create Account" : "Sign In"}</span>
+                <span className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-fuchsia-300" />
+                  Secure access
+                </span>
 
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
-              </button>
-            </div>
-          </form>
+                {mode === "signin" && <span>Password protected</span>}
+              </motion.div>
 
-          {/* SECURITY NOTE */}
+              {/* SUBMIT BUTTON */}
 
-          <div className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-[#858078]">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#A58A5A]" />
+              <motion.div variants={fieldVariants} className="pt-1">
+                <motion.button
+                  type="submit"
+                  whileHover={{
+                    scale: 1.02,
+                    y: -2,
+                    boxShadow: "0 12px 30px rgba(192,38,211,0.3)",
+                  }}
+                  whileTap={{ scale: 0.97 }}
+                  className="group w-full flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 text-white text-xs font-semibold shadow-lg shadow-purple-600/20 transition-all duration-300"
+                >
+                  <span>
+                    {mode === "signup" ? "Create Account" : "Sign In"}
+                  </span>
 
-            <span>Protected session · Auto-expires after 30 minutes</span>
-          </div>
+                  <motion.span
+                    animate={{ x: [0, 4, 0] }}
+                    transition={{ duration: 1.5, repeat: Infinity }}
+                  >
+                    <ArrowRight className="w-4 h-4" />
+                  </motion.span>
+                </motion.button>
+              </motion.div>
+            </motion.form>
+          </AnimatePresence>
+
+          {/* FOOTER NOTE */}
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.6 }}
+            className="mt-2.5 text-center text-[9px] text-purple-100/45"
+          >
+            Protected session · Auto-expires after 30 minutes
+          </motion.div>
 
           {/* SWITCH ACCOUNT */}
 
-          <p className="text-center text-[11px] text-[#858078] mt-3 pt-3 border-t border-[#E6E1D7]">
+          <p className="text-center text-[10px] text-purple-100/55 mt-2.5 pt-2.5 border-t border-white/10">
             {mode === "signup" ? (
               <>
                 Already have an account?{" "}
                 <button
                   type="button"
                   onClick={() => switchMode("signin")}
-                  className="font-bold text-[#9C8050] hover:text-[#292A25] hover:underline"
+                  className="font-bold text-fuchsia-300 hover:text-white"
                 >
                   Sign in
                 </button>
@@ -595,7 +745,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => switchMode("signup")}
-                  className="font-bold text-[#9C8050] hover:text-[#292A25] hover:underline"
+                  className="font-bold text-fuchsia-300 hover:text-white"
                 >
                   Create an account
                 </button>
@@ -604,109 +754,163 @@ export default function Login() {
           </p>
         </main>
 
-        {/* FOOTER */}
+        {/* BOTTOM FOOTER */}
 
-        <footer className="flex items-center justify-between gap-2 text-[9px] text-[#A7A39A] shrink-0">
+        <motion.footer
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.7 }}
+          className="relative z-10 flex items-center justify-between gap-2 text-[8px] text-purple-100/35 shrink-0 pt-2"
+        >
           <p>© 2026 VikasDev Studio. All rights reserved.</p>
 
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2">
             <span>Privacy</span>
             <span>·</span>
             <span>Terms</span>
           </div>
-        </footer>
-      </div>
+        </motion.footer>
+      </motion.div>
 
       {/* RIGHT LOOKBOOK PANEL */}
 
       <aside
-        className="relative hidden lg:flex flex-col justify-between h-dvh min-h-0 bg-[#252722] overflow-hidden p-10 xl:p-14"
+        className="relative hidden lg:flex flex-col justify-between w-full h-full min-h-0 bg-[#10091D] overflow-hidden p-8 xl:p-12"
         onMouseEnter={() => setPauseSlide(true)}
         onMouseLeave={() => setPauseSlide(false)}
       >
-        {/* BACKGROUND SLIDES */}
+        {/* BACKGROUND IMAGE */}
 
-        {LOOKBOOK_SLIDES.map((slide, idx) => (
-          <img
-            key={slide.image}
-            src={slide.image}
-            alt={slide.collection}
-            className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-1000 ease-out ${
-              idx === activeSlide
-                ? "opacity-100 scale-100"
-                : "opacity-0 scale-105"
-            }`}
+        <AnimatePresence mode="sync">
+          <motion.img
+            key={currentSlide.image}
+            src={currentSlide.image}
+            alt={currentSlide.collection}
+            initial={{ opacity: 0, scale: 1.1 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.04 }}
+            transition={{
+              opacity: { duration: 0.8 },
+              scale: { duration: 5.5, ease: "easeOut" },
+            }}
+            className="absolute inset-0 w-full h-full object-cover object-top"
           />
-        ))}
+        </AnimatePresence>
 
-        {/* OVERLAY */}
+        {/* IMAGE OVERLAY */}
 
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#171813]/95 via-[#252722]/25 to-[#252722]/10"
-        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#090511]/95 via-[#13091F]/30 to-[#10091D]/20" />
+
+        <div className="absolute inset-0 bg-purple-950/10 mix-blend-multiply" />
 
         {/* TOP CONTENT */}
 
-        <div className="relative z-10 flex items-center justify-between text-white">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 px-4 py-2 text-[10px] font-medium tracking-[0.18em] uppercase">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D5B77A]" />
-
+        <motion.div
+          initial={{ opacity: 0, y: -15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="relative z-10 flex items-center justify-between text-white"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full bg-black/25 backdrop-blur-md border border-white/20 px-3 py-2 text-[9px] font-medium tracking-[0.16em] uppercase">
+            <motion.span
+              animate={{ opacity: [1, 0.3, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="w-1.5 h-1.5 rounded-full bg-fuchsia-400"
+            />
             {currentSlide.collection}
           </span>
 
-          <span className="text-[10px] font-medium tracking-[0.22em] text-white/75 uppercase">
+          <span className="text-[9px] font-medium tracking-[0.2em] text-white/75 uppercase">
             {currentSlide.tag}
           </span>
-        </div>
+        </motion.div>
 
         {/* BOTTOM EDITORIAL CONTENT */}
 
-        <div className="relative z-10 max-w-lg">
-          <div className="flex items-center gap-1.5 mb-5 text-[#D5B77A]">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <Star key={n} className="w-3.5 h-3.5 fill-current" />
-            ))}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentSlide.tag}
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.5 }}
+            className="relative z-10 max-w-lg"
+          >
+            {/* RATINGS */}
 
-            <span className="text-xs text-white/80 font-medium ml-2">
-              4.9 / 5 from 2,400+ shoppers
-            </span>
-          </div>
-
-          <blockquote className="font-serif italic text-3xl xl:text-[38px] leading-[1.25] text-white font-normal">
-            &ldquo;{currentSlide.quote}&rdquo;
-          </blockquote>
-
-          <div className="mt-7 flex items-center justify-between border-t border-white/20 pt-6">
-            <div>
-              <p className="text-sm font-semibold text-white">
-                {currentSlide.author}
-              </p>
-
-              <p className="text-xs text-white/70 mt-1">{currentSlide.role}</p>
-            </div>
-
-            {/* SLIDER CONTROLS */}
-
-            <div className="flex items-center gap-2">
-              {LOOKBOOK_SLIDES.map((slide, idx) => (
-                <button
-                  key={slide.tag}
-                  type="button"
-                  aria-label={`View ${slide.collection}`}
-                  aria-pressed={idx === activeSlide}
-                  onClick={() => setActiveSlide(idx)}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    idx === activeSlide
-                      ? "w-9 bg-[#D5B77A]"
-                      : "w-3 bg-white/40 hover:bg-white/70"
-                  }`}
-                />
+            <div className="flex items-center gap-1.5 mb-4 text-fuchsia-300">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <motion.span
+                  key={n}
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: n * 0.07 }}
+                >
+                  <Star className="w-3.5 h-3.5 fill-current" />
+                </motion.span>
               ))}
+
+              <span className="text-[11px] text-white/80 font-medium ml-2">
+                4.9 / 5 from 2,400+ shoppers
+              </span>
             </div>
-          </div>
-        </div>
+
+            {/* QUOTE */}
+
+            <blockquote className="font-serif italic text-2xl xl:text-[36px] leading-[1.25] text-white font-normal">
+              &ldquo;{currentSlide.quote}&rdquo;
+            </blockquote>
+
+            {/* AUTHOR */}
+
+            <div className="mt-6 flex items-center justify-between border-t border-white/20 pt-5">
+              <div>
+                <p className="text-sm font-semibold text-white">
+                  {currentSlide.author}
+                </p>
+
+                <p className="text-[11px] text-white/70 mt-1">
+                  {currentSlide.role}
+                </p>
+              </div>
+
+              {/* SLIDER CONTROLS */}
+
+              <div className="flex items-center gap-2">
+                {LOOKBOOK_SLIDES.map((slide, idx) => (
+                  <button
+                    key={slide.tag}
+                    type="button"
+                    aria-label={`View ${slide.collection}`}
+                    aria-pressed={idx === activeSlide}
+                    onClick={() => setActiveSlide(idx)}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      idx === activeSlide
+                        ? "w-8 bg-fuchsia-400"
+                        : "w-3 bg-white/40 hover:bg-white/70"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </aside>
-    </div>
+    </motion.div>
+  );
+}
+
+// ERROR COMPONENT
+
+function ErrorMessage({ message }) {
+  return (
+    <motion.p
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex items-center gap-1.5 text-red-400 text-[10px] mt-1"
+    >
+      <AlertCircle className="w-3 h-3 shrink-0" />
+      {message}
+    </motion.p>
   );
 }
