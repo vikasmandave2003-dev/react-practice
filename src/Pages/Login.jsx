@@ -16,16 +16,17 @@ import { useCookies } from "react-cookie";
 
 const LOOKBOOK_SLIDES = [
   {
-    tag: "Look 01 / 03",
+    tag: "LOOK 01 / 03",
     collection: "Evening Editorial",
     image:
       "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1400&q=85",
-    quote: "Timeless silhouettes crafted to move effortlessly from day to night.",
+    quote:
+      "Timeless silhouettes crafted to move effortlessly from day to night.",
     author: "Aarav Mehta",
     role: "Creative Director, VikasDev",
   },
   {
-    tag: "Look 02 / 03",
+    tag: "LOOK 02 / 03",
     collection: "Modern Tailoring",
     image:
       "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=85",
@@ -34,7 +35,7 @@ const LOOKBOOK_SLIDES = [
     role: "Head of Styling",
   },
   {
-    tag: "Look 03 / 03",
+    tag: "LOOK 03 / 03",
     collection: "Signature Season",
     image:
       "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=1400&q=85",
@@ -48,98 +49,151 @@ export default function Login() {
   const navigate = useNavigate();
   const [, setCookie] = useCookies(["name", "expiresAt"]);
 
-  const [mode, setMode] = useState("signup"); // "signup" | "signin"
+  const [mode, setMode] = useState("signup");
   const [activeSlide, setActiveSlide] = useState(0);
   const [pauseSlide, setPauseSlide] = useState(false);
 
-  const [obj, setobj] = useState({
+  const [obj, setObj] = useState({
     name: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
 
-  const [errorObj, seterrorObj] = useState({});
-  const [showPassword, setshowPassword] = useState(false);
-  const [showConfirmPassword, setshowConfirmPassword] = useState(false);
+  const [errorObj, setErrorObj] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  // Subtle auto-advance for the editorial lookbook panel
+  // Lookbook auto slider
   useEffect(() => {
     if (pauseSlide) return;
+
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % LOOKBOOK_SLIDES.length);
     }, 5500);
+
     return () => clearInterval(timer);
   }, [pauseSlide]);
 
+  // Cookie
   const setUserCookies = (displayName) => {
     const expiresAt = Date.now() + 30 * 60 * 1000;
+
     setCookie("name", displayName, {
       path: "/",
       maxAge: 1800,
     });
+
     setCookie("expiresAt", expiresAt, {
       path: "/",
       maxAge: 1800,
     });
   };
 
+  // Password strength
   const getPasswordStrength = (password) => {
-    if (!password) return { level: 0, label: "", color: "" };
-    let score = 0;
-    if (password.length >= 6) score += 1;
-    if (password.length >= 10) score += 1;
-    if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1;
-    if (/\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score += 1;
+    if (!password) {
+      return { level: 0, label: "", color: "" };
+    }
 
-    if (score <= 1) return { level: 1, label: "Weak", color: "bg-red-500" };
-    if (score === 2) return { level: 2, label: "Fair", color: "bg-amber-500" };
-    if (score === 3) return { level: 3, label: "Good", color: "bg-slate-700" };
-    return { level: 4, label: "Strong", color: "bg-emerald-600" };
+    let score = 0;
+
+    if (password.length >= 6) score++;
+    if (password.length >= 10) score++;
+
+    if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+
+    if (/\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score++;
+
+    if (score <= 1)
+      return {
+        level: 1,
+        label: "Weak",
+        color: "bg-red-500",
+      };
+
+    if (score === 2)
+      return {
+        level: 2,
+        label: "Fair",
+        color: "bg-amber-500",
+      };
+
+    if (score === 3)
+      return {
+        level: 3,
+        label: "Good",
+        color: "bg-[#A58A5A]",
+      };
+
+    return {
+      level: 4,
+      label: "Strong",
+      color: "bg-emerald-600",
+    };
   };
 
   const passwordStrength = getPasswordStrength(obj.password);
 
+  // Field validation
   const validateField = (name, value, currentObj, currentMode = mode) => {
     if (name === "name" && currentMode === "signup") {
       if (value.trim() === "") return "Name is required";
+
       if (value.trim().length < 3) return "Name must be at least 3 characters";
+
       if (!/^[A-Za-z ]+$/.test(value.trim()))
         return "Only alphabets and spaces are allowed.";
     }
+
     if (name === "email") {
       if (value.trim() === "") return "Email is required";
+
       if (!emailPattern.test(value)) return "Enter a valid email address";
     }
+
     if (name === "password") {
       if (value === "") return "Password is required";
+
       if (value.length < 6) return "Password must be at least 6 characters";
     }
+
     if (name === "confirmPassword" && currentMode === "signup") {
       if (value === "") return "Confirm password is required";
+
       if (value !== currentObj.password) return "Passwords do not match";
     }
+
     return "";
   };
 
+  // Switch signup / signin
   const switchMode = (nextMode) => {
     if (nextMode === mode) return;
+
     setMode(nextMode);
-    seterrorObj({});
+    setErrorObj({});
   };
 
-  const inputchange = (e) => {
+  // Input change
+  const inputChange = (e) => {
     const { name, value } = e.target;
-    const updatedObj = { ...obj, [name]: value };
-    setobj(updatedObj);
+
+    const updatedObj = {
+      ...obj,
+      [name]: value,
+    };
+
+    setObj(updatedObj);
 
     const error = validateField(name, value, updatedObj, mode);
 
-    seterrorObj((prev) => ({
+    setErrorObj((prev) => ({
       ...prev,
       [name]: error,
+
       ...(mode === "signup" && name === "password" && updatedObj.confirmPassword
         ? {
             confirmPassword:
@@ -151,8 +205,10 @@ export default function Login() {
     }));
   };
 
+  // Login / Signup
   const userLogin = (e) => {
     e.preventDefault();
+
     const errors =
       mode === "signup"
         ? {
@@ -163,7 +219,7 @@ export default function Login() {
               "confirmPassword",
               obj.confirmPassword,
               obj,
-              mode
+              mode,
             ),
           }
         : {
@@ -172,10 +228,10 @@ export default function Login() {
           };
 
     const filteredErrors = Object.fromEntries(
-      Object.entries(errors).filter(([, msg]) => msg !== "")
+      Object.entries(errors).filter(([, msg]) => msg !== ""),
     );
 
-    seterrorObj(filteredErrors);
+    setErrorObj(filteredErrors);
 
     if (Object.keys(filteredErrors).length === 0) {
       const displayName =
@@ -185,179 +241,204 @@ export default function Login() {
               .split("@")[0]
               .replace(/[._-]+/g, " ")
               .replace(/\b\w/g, (c) => c.toUpperCase());
+
       setUserCookies(displayName);
       navigate("/Dashboard");
     }
   };
 
+  // Field valid check
   const isFieldValid = (name) => obj[name].trim() !== "" && !errorObj[name];
 
+  // Input styling
   const inputClasses = (name, hasRightToggle = false) =>
-    `w-full pl-11 ${hasRightToggle ? "pr-11" : "pr-10"} py-3 rounded-xl border text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 ${
+    `w-full pl-11 ${
+      hasRightToggle ? "pr-11" : "pr-10"
+    } py-2.5 rounded-xl border text-[13px] text-[#302D27] placeholder:text-[#AAA59A] outline-none transition-all duration-200 ${
       errorObj[name]
-        ? "border-red-300 bg-red-50/40 focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+        ? "border-red-300 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
         : isFieldValid(name)
-          ? "border-emerald-300 bg-white focus:border-slate-900 focus:ring-4 focus:ring-slate-900/10"
-          : "border-slate-200 bg-slate-50/60 hover:border-slate-300 focus:bg-white focus:border-slate-900 focus:ring-4 focus:ring-slate-900/10"
+          ? "border-[#B9A47A] bg-white focus:border-[#9C8050] focus:ring-4 focus:ring-[#9C8050]/10"
+          : "border-[#E6E1D7] bg-white hover:border-[#B9A47A] focus:border-[#9C8050] focus:ring-4 focus:ring-[#9C8050]/10"
     }`;
 
   const currentSlide = LOOKBOOK_SLIDES[activeSlide];
 
   return (
-    <div className="min-h-screen w-full bg-white text-slate-900 grid lg:grid-cols-[48%_52%]">
-      {/* Left: Crisp Minimal Auth Panel */}
-      <div className="relative flex flex-col justify-between min-h-screen px-6 sm:px-10 lg:px-14 py-7 lg:py-9 lg:border-r lg:border-slate-100">
-        {/* Brand Header */}
-        <header className="flex items-center justify-between">
+    <div className="min-h-dvh lg:h-dvh w-full lg:overflow-hidden bg-[#F7F5F0] text-[#252525] grid lg:grid-cols-[46%_54%]">
+      {/* LEFT FORM PANEL */}
+
+      <div className="relative flex flex-col min-h-dvh lg:h-dvh lg:min-h-0 lg:overflow-hidden px-6 sm:px-10 lg:px-10 xl:px-16 py-5 bg-[#FAF9F6]">
+        {/* BRAND HEADER */}
+
+        <header className="flex items-center justify-between shrink-0">
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="inline-flex items-center gap-2.5 text-left cursor-pointer group"
+            className="inline-flex items-center gap-3 text-left group"
           >
-            <span className="w-9 h-9 rounded-xl bg-slate-950 text-white font-serif italic text-lg flex items-center justify-center shadow-sm group-hover:bg-slate-800 transition-colors">
+            <span className="w-10 h-10 rounded-xl bg-[#252722] text-white font-serif italic text-xl flex items-center justify-center shadow-md group-hover:bg-[#9C8050] transition-colors">
               V
             </span>
+
             <span className="leading-none">
-              <span className="block text-base font-bold tracking-tight text-slate-950">
-                Vikas<span className="text-slate-400 font-medium">Dev</span>
+              <span className="block text-lg font-bold tracking-tight text-[#252722]">
+                Vikas<span className="text-[#A58A5A]">Dev</span>
               </span>
-              <span className="block text-[9px] font-semibold uppercase tracking-[0.26em] text-slate-400 mt-1">
+
+              <span className="block text-[9px] font-semibold uppercase tracking-[0.25em] text-[#A58A5A] mt-1.5">
                 Fashion Studio
               </span>
             </span>
           </button>
 
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            Season 2026
+          <span className="hidden sm:inline-flex items-center gap-2 text-[10px] font-semibold text-[#858078] tracking-wider">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            SEASON 2026
           </span>
         </header>
 
-        {/* Centered Form */}
-        <main className="w-full max-w-[400px] mx-auto my-8 lg:my-6">
-          {/* Heading */}
-          <div className="mb-6">
-            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-950">
+        {/* CENTER FORM */}
+
+        <main className="w-full max-w-[390px] mx-auto flex-1 min-h-0 flex flex-col justify-center py-3">
+          {/* HEADING */}
+
+          <div className="mb-4">
+            <span className="text-[10px] uppercase tracking-[0.24em] font-bold text-[#A58A5A]">
+              WELCOME TO VIKASDEV
+            </span>
+
+            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#252722] mt-2">
               {mode === "signup" ? "Create your account" : "Welcome back"}
             </h1>
-            <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">
+
+            <p className="text-[13px] text-[#858078] mt-1.5 leading-relaxed">
               {mode === "signup"
                 ? "Enter your details to access your dashboard and curated collections."
                 : "Sign in to continue to your dashboard and saved wardrobe."}
             </p>
           </div>
 
-          {/* Segmented Mode Switcher */}
-          <div
-            className="grid grid-cols-2 p-1 rounded-xl bg-slate-100/90 border border-slate-200/70 mb-6"
-            role="tablist"
-            aria-label="Authentication mode"
-          >
+          {/* MODE SWITCH */}
+
+          <div className="grid grid-cols-2 p-1 rounded-xl bg-[#EEECE5] border border-[#E6E1D7] mb-4">
             <button
               type="button"
-              role="tab"
-              aria-selected={mode === "signup"}
               onClick={() => switchMode("signup")}
-              className={`py-2 text-xs font-semibold rounded-lg transition-all duration-200 cursor-pointer ${
+              className={`py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 ${
                 mode === "signup"
-                  ? "bg-white text-slate-950 shadow-sm"
-                  : "text-slate-500 hover:text-slate-800"
+                  ? "bg-[#292A25] text-white shadow-md"
+                  : "text-[#858078] hover:text-[#292A25]"
               }`}
             >
               Create Account
             </button>
+
             <button
               type="button"
-              role="tab"
-              aria-selected={mode === "signin"}
               onClick={() => switchMode("signin")}
-              className={`py-2 text-xs font-semibold rounded-lg transition-all duration-200 cursor-pointer ${
+              className={`py-2.5 text-xs font-semibold rounded-lg transition-all duration-200 ${
                 mode === "signin"
-                  ? "bg-white text-slate-950 shadow-sm"
-                  : "text-slate-500 hover:text-slate-800"
+                  ? "bg-[#292A25] text-white shadow-md"
+                  : "text-[#858078] hover:text-[#292A25]"
               }`}
             >
               Sign In
             </button>
           </div>
 
-          <form onSubmit={userLogin} noValidate className="space-y-4">
-            {/* Full Name (Sign Up only) */}
+          {/* FORM */}
+
+          <form onSubmit={userLogin} noValidate className="space-y-2.5">
+            {/* NAME */}
+
             {mode === "signup" && (
               <div>
                 <label
                   htmlFor="login-name"
-                  className="block text-xs font-medium text-slate-700 mb-1.5"
+                  className="block text-[11px] font-semibold text-[#514D43] mb-1.5"
                 >
-                  Full name
+                  Full Name
                 </label>
+
                 <div className="relative">
-                  <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A58A5A] pointer-events-none" />
+
                   <input
                     id="login-name"
                     type="text"
                     name="name"
                     autoComplete="name"
                     value={obj.name}
-                    onChange={inputchange}
-                    placeholder="Vikas Sharma"
+                    onChange={inputChange}
+                    placeholder="Enter your full name"
                     className={inputClasses("name")}
                   />
+
                   {isFieldValid("name") && (
                     <CheckCircle2 className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-600 pointer-events-none" />
                   )}
                 </div>
+
                 {errorObj.name && (
-                  <p className="flex items-center gap-1.5 text-red-600 text-xs mt-1.5">
+                  <p className="flex items-center gap-1.5 text-red-600 text-[11px] mt-1">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span>{errorObj.name}</span>
+                    {errorObj.name}
                   </p>
                 )}
               </div>
             )}
 
-            {/* Email */}
+            {/* EMAIL */}
+
             <div>
               <label
                 htmlFor="login-email"
-                className="block text-xs font-medium text-slate-700 mb-1.5"
+                className="block text-[11px] font-semibold text-[#514D43] mb-1.5"
               >
-                Email address
+                Email Address
               </label>
+
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A58A5A] pointer-events-none" />
+
                 <input
                   id="login-email"
                   type="email"
                   name="email"
                   autoComplete="email"
                   value={obj.email}
-                  onChange={inputchange}
+                  onChange={inputChange}
                   placeholder="name@example.com"
                   className={inputClasses("email")}
                 />
+
                 {isFieldValid("email") && (
                   <CheckCircle2 className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-600 pointer-events-none" />
                 )}
               </div>
+
               {errorObj.email && (
-                <p className="flex items-center gap-1.5 text-red-600 text-xs mt-1.5">
+                <p className="flex items-center gap-1.5 text-red-600 text-[11px] mt-1">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{errorObj.email}</span>
+                  {errorObj.email}
                 </p>
               )}
             </div>
 
-            {/* Password */}
+            {/* PASSWORD */}
+
             <div>
               <label
                 htmlFor="login-password"
-                className="block text-xs font-medium text-slate-700 mb-1.5"
+                className="block text-[11px] font-semibold text-[#514D43] mb-1.5"
               >
                 Password
               </label>
+
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A58A5A] pointer-events-none" />
+
                 <input
                   id="login-password"
                   type={showPassword ? "text" : "password"}
@@ -366,7 +447,7 @@ export default function Login() {
                     mode === "signup" ? "new-password" : "current-password"
                   }
                   value={obj.password}
-                  onChange={inputchange}
+                  onChange={inputChange}
                   placeholder={
                     mode === "signup"
                       ? "At least 6 characters"
@@ -374,11 +455,12 @@ export default function Login() {
                   }
                   className={inputClasses("password", true)}
                 />
+
                 <button
                   type="button"
-                  onClick={() => setshowPassword((prev) => !prev)}
+                  onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-800 transition-colors cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#A58A5A] hover:text-[#252722]"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -388,7 +470,8 @@ export default function Login() {
                 </button>
               </div>
 
-              {/* Password Strength Meter (Sign Up only) */}
+              {/* PASSWORD STRENGTH */}
+
               {mode === "signup" && obj.password && (
                 <div className="mt-2 flex items-center gap-2.5">
                   <div className="flex-1 grid grid-cols-4 gap-1">
@@ -398,55 +481,60 @@ export default function Login() {
                         className={`h-1 rounded-full transition-colors duration-300 ${
                           bar <= passwordStrength.level
                             ? passwordStrength.color
-                            : "bg-slate-200"
+                            : "bg-[#E6E1D7]"
                         }`}
                       />
                     ))}
                   </div>
-                  <span className="text-[11px] font-medium text-slate-600 w-11 text-right">
+
+                  <span className="text-[10px] font-semibold text-[#77736A] w-11 text-right">
                     {passwordStrength.label}
                   </span>
                 </div>
               )}
 
               {errorObj.password && (
-                <p className="flex items-center gap-1.5 text-red-600 text-xs mt-1.5">
+                <p className="flex items-center gap-1.5 text-red-600 text-[11px] mt-1">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{errorObj.password}</span>
+                  {errorObj.password}
                 </p>
               )}
             </div>
 
-            {/* Confirm Password (Sign Up only) */}
+            {/* CONFIRM PASSWORD */}
+
             {mode === "signup" && (
               <div>
                 <label
                   htmlFor="login-confirm-password"
-                  className="block text-xs font-medium text-slate-700 mb-1.5"
+                  className="block text-[11px] font-semibold text-[#514D43] mb-1.5"
                 >
-                  Confirm password
+                  Confirm Password
                 </label>
+
                 <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A58A5A] pointer-events-none" />
+
                   <input
                     id="login-confirm-password"
                     type={showConfirmPassword ? "text" : "password"}
                     name="confirmPassword"
                     autoComplete="new-password"
                     value={obj.confirmPassword}
-                    onChange={inputchange}
+                    onChange={inputChange}
                     placeholder="Re-enter your password"
                     className={inputClasses("confirmPassword", true)}
                   />
+
                   <button
                     type="button"
-                    onClick={() => setshowConfirmPassword((prev) => !prev)}
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
                     aria-label={
                       showConfirmPassword
                         ? "Hide confirm password"
                         : "Show confirm password"
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-800 transition-colors cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#A58A5A] hover:text-[#252722]"
                   >
                     {showConfirmPassword ? (
                       <EyeOff className="w-4 h-4" />
@@ -455,44 +543,48 @@ export default function Login() {
                     )}
                   </button>
                 </div>
+
                 {errorObj.confirmPassword && (
-                  <p className="flex items-center gap-1.5 text-red-600 text-xs mt-1.5">
+                  <p className="flex items-center gap-1.5 text-red-600 text-[11px] mt-1">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span>{errorObj.confirmPassword}</span>
+                    {errorObj.confirmPassword}
                   </p>
                 )}
               </div>
             )}
 
-            {/* Primary CTA */}
-            <div className="pt-2">
+            {/* SUBMIT BUTTON */}
+
+            <div className="pt-1">
               <button
                 type="submit"
-                className="group w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-slate-950 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all duration-200 cursor-pointer"
+                className="group w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[#292A25] hover:bg-[#9C8050] active:scale-[0.99] text-white text-[13px] font-semibold shadow-lg shadow-[#292A25]/10 transition-all duration-300"
               >
-                <span>
-                  {mode === "signup" ? "Create Account" : "Sign In"}
-                </span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-200" />
+                <span>{mode === "signup" ? "Create Account" : "Sign In"}</span>
+
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
               </button>
             </div>
           </form>
 
-          {/* Session Security Note */}
-          <div className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          {/* SECURITY NOTE */}
+
+          <div className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-[#858078]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#A58A5A]" />
+
             <span>Protected session · Auto-expires after 30 minutes</span>
           </div>
 
-          {/* Switch Link */}
-          <p className="text-center text-xs text-slate-500 mt-6 pt-5 border-t border-slate-100">
+          {/* SWITCH ACCOUNT */}
+
+          <p className="text-center text-[11px] text-[#858078] mt-3 pt-3 border-t border-[#E6E1D7]">
             {mode === "signup" ? (
               <>
                 Already have an account?{" "}
                 <button
                   type="button"
                   onClick={() => switchMode("signin")}
-                  className="font-semibold text-slate-950 hover:underline cursor-pointer"
+                  className="font-bold text-[#9C8050] hover:text-[#292A25] hover:underline"
                 >
                   Sign in
                 </button>
@@ -503,7 +595,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => switchMode("signup")}
-                  className="font-semibold text-slate-950 hover:underline cursor-pointer"
+                  className="font-bold text-[#9C8050] hover:text-[#292A25] hover:underline"
                 >
                   Create an account
                 </button>
@@ -512,24 +604,28 @@ export default function Login() {
           </p>
         </main>
 
-        {/* Minimal Footer */}
-        <footer className="flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+        {/* FOOTER */}
+
+        <footer className="flex items-center justify-between gap-2 text-[9px] text-[#A7A39A] shrink-0">
           <p>© 2026 VikasDev Studio. All rights reserved.</p>
-          <div className="flex items-center gap-4">
+
+          <div className="hidden sm:flex items-center gap-3">
             <span>Privacy</span>
-            <span className="text-slate-300">·</span>
+            <span>·</span>
             <span>Terms</span>
           </div>
         </footer>
       </div>
 
-      {/* Right: Full-Bleed Editorial Lookbook Panel */}
+      {/* RIGHT LOOKBOOK PANEL */}
+
       <aside
-        className="relative hidden lg:flex flex-col justify-between min-h-screen bg-slate-950 overflow-hidden p-12"
+        className="relative hidden lg:flex flex-col justify-between h-dvh min-h-0 bg-[#252722] overflow-hidden p-10 xl:p-14"
         onMouseEnter={() => setPauseSlide(true)}
         onMouseLeave={() => setPauseSlide(false)}
       >
-        {/* Crossfading Background Images */}
+        {/* BACKGROUND SLIDES */}
+
         {LOOKBOOK_SLIDES.map((slide, idx) => (
           <img
             key={slide.image}
@@ -543,65 +639,67 @@ export default function Login() {
           />
         ))}
 
-        {/* Refined Editorial Gradient Overlay */}
+        {/* OVERLAY */}
+
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-950/30"
+          className="absolute inset-0 bg-gradient-to-t from-[#171813]/95 via-[#252722]/25 to-[#252722]/10"
         />
 
-        {/* Top Editorial Meta */}
+        {/* TOP CONTENT */}
+
         <div className="relative z-10 flex items-center justify-between text-white">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.18em] uppercase">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 px-4 py-2 text-[10px] font-medium tracking-[0.18em] uppercase">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D5B77A]" />
+
             {currentSlide.collection}
           </span>
-          <span className="text-[11px] font-medium tracking-[0.22em] text-white/75 uppercase">
+
+          <span className="text-[10px] font-medium tracking-[0.22em] text-white/75 uppercase">
             {currentSlide.tag}
           </span>
         </div>
 
-        {/* Bottom Editorial Quote & Progress Bars */}
+        {/* BOTTOM EDITORIAL CONTENT */}
+
         <div className="relative z-10 max-w-lg">
-          <div className="flex items-center gap-1 mb-4 text-amber-300">
+          <div className="flex items-center gap-1.5 mb-5 text-[#D5B77A]">
             {[1, 2, 3, 4, 5].map((n) => (
               <Star key={n} className="w-3.5 h-3.5 fill-current" />
             ))}
+
             <span className="text-xs text-white/80 font-medium ml-2">
               4.9 / 5 from 2,400+ shoppers
             </span>
           </div>
 
-          <blockquote className="font-serif italic text-3xl xl:text-[34px] leading-[1.25] text-white font-normal">
+          <blockquote className="font-serif italic text-3xl xl:text-[38px] leading-[1.25] text-white font-normal">
             &ldquo;{currentSlide.quote}&rdquo;
           </blockquote>
 
-          <div className="mt-6 flex items-center justify-between border-t border-white/20 pt-5">
+          <div className="mt-7 flex items-center justify-between border-t border-white/20 pt-6">
             <div>
               <p className="text-sm font-semibold text-white">
                 {currentSlide.author}
               </p>
-              <p className="text-xs text-white/70 mt-0.5">
-                {currentSlide.role}
-              </p>
+
+              <p className="text-xs text-white/70 mt-1">{currentSlide.role}</p>
             </div>
 
-            {/* Interactive Slide Bars */}
-            <div
-              className="flex items-center gap-2"
-              role="tablist"
-              aria-label="Lookbook slides"
-            >
+            {/* SLIDER CONTROLS */}
+
+            <div className="flex items-center gap-2">
               {LOOKBOOK_SLIDES.map((slide, idx) => (
                 <button
                   key={slide.tag}
                   type="button"
-                  role="tab"
-                  aria-selected={idx === activeSlide}
                   aria-label={`View ${slide.collection}`}
+                  aria-pressed={idx === activeSlide}
                   onClick={() => setActiveSlide(idx)}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
                     idx === activeSlide
-                      ? "w-8 bg-white"
-                      : "w-3 bg-white/35 hover:bg-white/60"
+                      ? "w-9 bg-[#D5B77A]"
+                      : "w-3 bg-white/40 hover:bg-white/70"
                   }`}
                 />
               ))}
