@@ -147,38 +147,34 @@ export default function Home() {
           </div>
 
           {/* Right Image */}
+
           <div className="relative max-w-xl mx-auto w-full mt-4 md:mt-0">
             {/* Image Glow */}
             <div className="absolute -inset-4 bg-gradient-to-br from-pink-300/50 via-purple-300/40 to-blue-300/50 rounded-[2.5rem] blur-2xl"></div>
 
             {/* Image Container */}
-
-            <div className="relative w-full max-w-[650px] mx-auto px-6 py-12">
+            <div className="relative w-full max-w-[650px] mx-auto px-6 pt-14 pb-12">
               {/* Background Glow */}
               <div className="absolute inset-10 bg-pink-400/40 blur-[80px] rounded-full"></div>
 
               {/* Main Card */}
               <div className="relative p-2 rounded-[2rem] bg-gradient-to-br from-white/50 via-white/10 to-pink-300/30 border border-white/50 shadow-2xl">
-                <div className="relative overflow-hidden rounded-[1.5rem] aspect-[4/3] sm:aspect-[4/3]">
+                {/* Exclusive Badge - Outside Image */}
+                <div className="absolute -top-11 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap">
+                  <span className="inline-block bg-gradient-to-r from-[#3b235d] to-[#8b367e] border border-pink-300 text-white text-[10px] sm:text-xs font-bold tracking-[2px] sm:tracking-[3px] px-4 py-2 rounded-full shadow-lg">
+                    EXCLUSIVE COLLECTION
+                  </span>
+                </div>
+
+                {/* Image */}
+                <div className="relative overflow-hidden rounded-[1.5rem] aspect-[4/3]">
                   <img
                     src={image}
                     alt="Premium Women's Fashion Collection"
-                    className="w-full h-full object-cover object-[center_30%] 
-                     sm:object-center hover:scale-105 transition-transform duration-700"
+                    className="w-full h-full object-cover object-[center_30%] hover:scale-105 transition-transform duration-700"
                   />
 
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10"></div>
-
-                  {/* Top Label */}
-                  <div className="absolute top-3 left-3 sm:top-5 sm:left-5 z-10">
-                    <span
-                      className="bg-white/20 backdrop-blur-lg border border-pink-500 
-                      text-white text-[9px] sm:text-xs font-bold tracking-[2px] sm:tracking-[3px] 
-                      px-2 py-1.5 sm:px-4 sm:py-2 rounded-full"
-                    >
-                      EXCLUSIVE COLLECTION
-                    </span>
-                  </div>
 
                   {/* Bottom Text */}
                   <div className="absolute bottom-6 left-6 right-6 text-white">
@@ -202,7 +198,6 @@ export default function Home() {
                 <p className="text-xs font-bold tracking-widest">
                   NEW ARRIVALS
                 </p>
-
                 <p className="text-lg font-extrabold text-pink-200">2026</p>
               </div>
 
@@ -211,11 +206,11 @@ export default function Home() {
                 <p className="text-[10px] text-pink-100 tracking-widest font-semibold">
                   YOUR STYLE, YOUR IDENTITY
                 </p>
-
                 <h3 className="text-lg font-extrabold text-white mt-1">
                   Be Extraordinary ✨
                 </h3>
               </div>
+
               {/* Decorative Line */}
               <div className="absolute top-1/2 right-3 w-1 h-20 bg-gradient-to-b from-pink-300 to-red-600 rounded-full hidden sm:block"></div>
             </div>
@@ -225,7 +220,6 @@ export default function Home() {
               <p className="text-xs text-slate-500 font-semibold">
                 YOUR STYLE, YOUR IDENTITY
               </p>
-
               <h3 className="text-lg font-extrabold text-[#A83280]">
                 Be Extraordinary ✨
               </h3>
@@ -236,7 +230,6 @@ export default function Home() {
               <p className="text-xs font-bold tracking-widest text-white">
                 NEW ARRIVALS
               </p>
-
               <p className="text-pink-200 text-sm font-semibold">
                 2026 Collection
               </p>
