@@ -32,7 +32,7 @@ const Hoc = (WrappedComponent) => {
       <div className="w-full min-h-screen bg-slate-100">
         <div className="flex min-h-screen">
           {/* Sidebar */}
-          <aside className="w-[130px] sm:w-[170px] md:w-[200px] lg:w-64 shrink-0 bg-slate-950 text-white p-2 sm:p-3 md:p-4 sticky top-[74px] xl:top-[78px] h-[calc(100vh-74px)] xl:h-[calc(100vh-78px)] overflow-y-auto mt-[74px] xl:mt-[78px]">
+          <aside className="w-[120px] sm:w-[150px] md:w-[190px] lg:w-64 shrink-0 bg-slate-950 text-white p-2 sm:p-3 md:p-4 sticky top-[74px] xl:top-[78px] h-[calc(100vh-74px)] xl:h-[calc(100vh-78px)] overflow-y-auto mt-[74px] xl:mt-[78px]">
             <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-blue-400 mb-6 text-center lg:text-left">
               <span className="hidden sm:inline">ADMIN PANEL</span>
               <span className="sm:hidden">ADMIN</span>
