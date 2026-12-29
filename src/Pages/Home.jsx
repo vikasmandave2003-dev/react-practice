@@ -160,7 +160,7 @@ export default function Home() {
               {/* Main Card */}
               <div className="relative p-2 rounded-[2rem] bg-gradient-to-br from-white/50 via-white/10 to-pink-300/30 border border-white/50 shadow-2xl">
                 {/* Exclusive Badge - Outside Image */}
-                <div className="absolute -top-11 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap">
+                <div className="hidden sm:block absolute -top-11 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap">
                   <span className="inline-block bg-gradient-to-r from-[#3b235d] to-[#8b367e] border border-pink-300 text-white text-[10px] sm:text-xs font-bold tracking-[2px] sm:tracking-[3px] px-4 py-2 rounded-full shadow-lg">
                     EXCLUSIVE COLLECTION
                   </span>
