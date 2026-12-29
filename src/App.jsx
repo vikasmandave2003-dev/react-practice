@@ -36,6 +36,7 @@ import AllOrders from "./Pages/AllOrders";
 import AllCustomers from "./Pages/AllCustomers";
 import AllCategories from "./Pages/AllCategories";
 import Cart from "./Pages/Cart";
+import ScrollToTop from "./Pages/ScrollToTop";
 
 function App() {
   useEffect(() => {
@@ -74,7 +75,7 @@ function App() {
       {user ? (
         <>
           <Header />
-
+          <ScrollToTop />
           <Routes>
             <Route path="/" element={<Navigate to="/Home" replace />} />
             <Route path="/Home" element={<Home />} />
